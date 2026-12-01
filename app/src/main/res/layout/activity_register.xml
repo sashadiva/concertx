@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView style="@style/Cx.Title" android:text="CREATE\nACCOUNT"
+            android:layout_marginBottom="12dp" />
+
+        <EditText
+            android:id="@+id/etUsername" style="@style/Cx.Input"
+            android:hint="Username"
+            android:inputType="text|textNoSuggestions" />
+
+        <EditText
+            android:id="@+id/etPassword" style="@style/Cx.Input"
+            android:hint="Password"
+            android:inputType="textPassword" />
+
+        <EditText
+            android:id="@+id/etEmail" style="@style/Cx.Input"
+            android:hint="Email"
+            android:inputType="textEmailAddress" />
+
+        <EditText
+            android:id="@+id/etPhone" style="@style/Cx.Input"
+            android:hint="Phone number"
+            android:inputType="phone" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnRegister" style="@style/Cx.Button"
+            android:text="Register" />
+
+        <TextView
+            android:id="@+id/tvLogin" style="@style/Cx.Link"
+            android:text="Already have an account? Login" />
+    </LinearLayout>
+</ScrollView>

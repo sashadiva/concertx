@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView style="@style/Cx.Title" android:text="USER\nPROFILE" />
+
+        <TextView style="@style/Cx.Label" android:text="USERNAME" />
+
+        <TextView android:id="@+id/tvUsername" style="@style/Cx.Value" />
+
+        <View
+            android:layout_width="match_parent" android:layout_height="1dp"
+            android:background="@color/cx_divider" />
+
+        <TextView style="@style/Cx.Label" android:text="EMAIL" />
+
+        <TextView android:id="@+id/tvEmail" style="@style/Cx.Value" />
+
+        <View
+            android:layout_width="match_parent" android:layout_height="1dp"
+            android:background="@color/cx_divider" />
+
+        <TextView style="@style/Cx.Label" android:text="PHONE NUMBER" />
+
+        <TextView android:id="@+id/tvPhoneNumber" style="@style/Cx.Value" />
+
+        <View
+            android:layout_width="match_parent" android:layout_height="1dp"
+            android:background="@color/cx_divider" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnLogout" style="@style/Cx.Button"
+            android:layout_marginTop="32dp"
+            android:text="LOG OUT" />
+    </LinearLayout>
+</ScrollView>
