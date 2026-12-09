@@ -2,6 +2,15 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+configurations.all {
+    resolutionStrategy {
+        force("org.jetbrains.kotlin:kotlin-stdlib:2.2.0")
+        force("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.0")
+        force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0")
+        force("org.jetbrains.kotlin:kotlin-stdlib-common:2.2.0")
+    }
+}
+
 android {
     namespace = "com.example.concertx"
     compileSdk {
@@ -45,7 +54,7 @@ dependencies {
     implementation(libs.material)
 
     //Dependencies tambahan
-    implementation(libs.play.services.maps)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
     implementation(libs.volley)
     implementation("com.github.bumptech.glide:glide:5.0.10")
 

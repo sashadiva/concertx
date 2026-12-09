@@ -6,6 +6,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.example.concertx.database.DatabaseHelper
+import com.example.concertx.model.User
 
 class RegisterActivity : AppCompatActivity() {
     private lateinit var db: DatabaseHelper

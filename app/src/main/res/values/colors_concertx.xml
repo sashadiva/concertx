@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Core Brand Colors -->
     <color name="cx_cream">#FDF7EB</color>
     <color name="cx_ink">#111111</color>
     <color name="cx_yellow">#F7BE2D</color>
+    <color name="cx_white">#FFFFFF</color>
+
+    <!-- Secondary & Accent Colors -->
+    <color name="cx_cream_muted">#F8EED9</color>
+    <color name="cx_orange">#E65100</color>
+    <color name="cx_blush">#FF8A80</color>
     <color name="cx_muted">#5C5648</color>
     <color name="cx_hint">#8C8472</color>
-    <color name="cx_white">#FFFFFF</color>
     <color name="cx_divider">#E6DED0</color>
 </resources>

@@ -1,10 +1,15 @@
-package com.example.concertx
+package com.example.concertx.database
 
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
+import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import com.example.concertx.model.Concert
+import com.example.concertx.model.Transaction
+import com.example.concertx.model.TransactionItem
+import com.example.concertx.model.User
 
 /** Tabel dan kolom mengikuti ERD di soal. */
 class DatabaseHelper(context: Context) :
@@ -83,7 +88,7 @@ class DatabaseHelper(context: Context) :
         query(USERS, "Username = ?", arrayOf(username)) { it.toUser() }.firstOrNull()
 
     fun updateUser(user: User): Boolean =
-        writableDatabase.update(USERS, userValues(user), "UserID = ?", arrayOf(user.id.toString())) > 0
+        writableDatabase.update(USERS, userValues(user), "UserID = ?", arrayOf(user.userID.toString())) > 0
 
     fun deleteUser(id: Int): Boolean =
         writableDatabase.delete(USERS, "UserID = ?", arrayOf(id.toString())) > 0
@@ -115,13 +120,13 @@ class DatabaseHelper(context: Context) :
 
     fun updateConcert(concert: Concert): Boolean =
         writableDatabase.update(
-            CONCERTS, concertValues(concert), "ConcertID = ?", arrayOf(concert.id.toString())
+            CONCERTS, concertValues(concert), "ConcertID = ?", arrayOf(concert.concertID.toString())
         ) > 0
 
     /** Gagal (false) kalau konser sudah punya transaksi. */
     fun deleteConcert(id: Int): Boolean = try {
         writableDatabase.delete(CONCERTS, "ConcertID = ?", arrayOf(id.toString())) > 0
-    } catch (e: android.database.sqlite.SQLiteConstraintException) {
+    } catch (e: SQLiteConstraintException) {
         false
     }
 
@@ -149,8 +154,37 @@ class DatabaseHelper(context: Context) :
             it.toTransaction()
         }.firstOrNull()
 
-    fun getTransactionsByUser(userId: Int): List<Transaction> =
-        query(TRANSACTIONS, "UserId = ?", arrayOf(userId.toString())) { it.toTransaction() }
+    fun getUserTransactions(userId: Int): List<TransactionItem> {
+        val query = """
+            SELECT t.TransactionID, t.UserId, t.ConcertId, t.Quantity,
+                   c.Title, c.Artist, c.Venue, c.City, c.Date, c.Image, c.Price
+            FROM "Transaction" t
+            INNER JOIN Concerts c ON t.ConcertId = c.ConcertID
+            WHERE t.UserId = ?
+        """.trimIndent()
+
+        val list = mutableListOf<TransactionItem>()
+        readableDatabase.rawQuery(query, arrayOf(userId.toString())).use { cursor ->
+            while (cursor.moveToNext()) {
+                list.add(
+                    TransactionItem(
+                        transactionID = cursor.number("TransactionID"),
+                        userId = cursor.number("UserId"),
+                        concertId = cursor.number("ConcertId"),
+                        quantity = cursor.number("Quantity"),
+                        concertTitle = cursor.text("Title"),
+                        artist = cursor.text("Artist"),
+                        venue = cursor.text("Venue"),
+                        city = cursor.text("City"),
+                        date = cursor.text("Date"),
+                        image = cursor.text("Image"),
+                        price = cursor.number("Price")
+                    )
+                )
+            }
+        }
+        return list
+    }
 
     /** Stock ikut disesuaikan dengan selisih quantity. */
     fun updateTransactionQuantity(id: Int, quantity: Int): Boolean = runInTransaction { db ->
@@ -225,7 +259,7 @@ class DatabaseHelper(context: Context) :
     }
 
     private fun concertValues(concert: Concert) = ContentValues().apply {
-        put("ConcertID", concert.id)
+        put("ConcertID", concert.concertID)
         put("Title", concert.title)
         put("Artist", concert.artist)
         put("Venue", concert.venue)
@@ -240,16 +274,32 @@ class DatabaseHelper(context: Context) :
     }
 
     private fun Cursor.toUser() = User(
-        number("UserID"), text("Email"), text("Username"), text("PhoneNumber"), text("Password")
+        userID = number("UserID"),
+        email = text("Email"),
+        username = text("Username"),
+        phoneNumber = text("PhoneNumber"),
+        password = text("Password")
     )
 
     private fun Cursor.toConcert() = Concert(
-        number("ConcertID"), text("Title"), text("Artist"), text("Venue"), text("City"),
-        decimal("Latitude"), decimal("Longitude"), text("Date"), number("Price"),
-        text("Image"), text("Description"), number("Stock")
+        concertID = number("ConcertID"),
+        title = text("Title"),
+        artist = text("Artist"),
+        venue = text("Venue"),
+        city = text("City"),
+        latitude = decimal("Latitude"),
+        longitude = decimal("Longitude"),
+        date = text("Date"),
+        price = number("Price"),
+        image = text("Image"),
+        description = text("Description"),
+        stock = number("Stock")
     )
 
     private fun Cursor.toTransaction() = Transaction(
-        number("TransactionID"), number("UserId"), number("ConcertId"), number("Quantity")
+        transactionID = number("TransactionID"),
+        userId = number("UserId"),
+        concertId = number("ConcertId"),
+        quantity = number("Quantity")
     )
 }

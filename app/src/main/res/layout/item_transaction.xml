@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="14dp"
+    android:background="@drawable/bg_card_shadow"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- Top Row: Poster + Concert Info -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="0dp">
+
+            <ImageView
+                android:id="@+id/ivPoster"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Poster"
+                android:scaleType="centerCrop" />
+        </androidx.cardview.widget.CardView>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/anton_regular"
+                android:textAllCaps="true"
+                android:textColor="@color/cx_ink"
+                android:textSize="19sp"
+                tools:text="LANY: A BEAUTIFUL BLUR" />
+
+            <TextView
+                android:id="@+id/tvDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/cx_muted"
+                android:textSize="12sp"
+                tools:text="29 Oct 2026 • 20:00 WIB" />
+
+            <TextView
+                android:id="@+id/tvVenueCity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/cx_muted"
+                android:textSize="12sp"
+                tools:text="Indonesia Arena, Jakarta" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Middle Row: Unit Price + Edit & Delete Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvUnitPrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/anton_regular"
+            android:textColor="@color/cx_orange"
+            android:textSize="15sp"
+            tools:text="IDR 1.500.000" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:text="/ ticket"
+            android:textColor="@color/cx_muted"
+            android:textSize="12sp" />
+
+        <ImageButton
+            android:id="@+id/btnEdit"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_edit_toggle"
+            android:contentDescription="Edit quantity"
+            android:padding="8dp"
+            android:src="@drawable/ic_edit"
+            app:tint="@color/cx_ink" />
+
+        <ImageButton
+            android:id="@+id/btnDelete"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_square_white_shadow"
+            android:contentDescription="Delete order"
+            android:padding="8dp"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/cx_orange" />
+    </LinearLayout>
+
+    <!-- Dashed Ticket Tear Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginVertical="10dp"
+        android:background="@drawable/bg_dashed_line"
+        android:layerType="software" />
+
+    <!-- Bottom Row: Total Price + Quantity Box (Normal vs Edit Mode) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvTotalPrice"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/anton_regular"
+            android:textColor="@color/cx_orange"
+            android:textSize="22sp"
+            tools:text="IDR 3.000.000" />
+
+        <!-- Normal Mode: Single Quantity Badge -->
+        <TextView
+            android:id="@+id/tvQuantityDisplay"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_square_white_shadow"
+            android:fontFamily="@font/anton_regular"
+            android:gravity="center"
+            android:textColor="@color/cx_ink"
+            android:textSize="18sp"
+            tools:text="2" />
+
+        <!-- Edit Mode: [ - ] [ Editable Number ] [ + ] -->
+        <LinearLayout
+            android:id="@+id/layoutEditStepper"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_square_white_shadow"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/btnDecrease"
+                android:layout_width="34dp"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                android:text="−"
+                android:textColor="@color/cx_ink"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                app:backgroundTint="@null" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/cx_ink" />
+
+            <EditText
+                android:id="@+id/etQuantity"
+                android:layout_width="42dp"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:fontFamily="@font/anton_regular"
+                android:gravity="center"
+                android:imeOptions="actionDone"
+                android:inputType="number"
+                android:maxLength="3"
+                android:padding="0dp"
+                android:selectAllOnFocus="true"
+                android:textColor="@color/cx_ink"
+                android:textSize="18sp"
+                tools:text="2" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/cx_ink" />
+
+            <Button
+                android:id="@+id/btnIncrease"
+                android:layout_width="34dp"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                android:text="+"
+                android:textColor="@color/cx_ink"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                app:backgroundTint="@null" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

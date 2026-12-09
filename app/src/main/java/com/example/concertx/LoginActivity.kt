@@ -11,9 +11,14 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.concertx.database.DatabaseHelper
 
 class LoginActivity : AppCompatActivity() {
     private lateinit var db: DatabaseHelper
+
+
+
+
     private lateinit var etUsername: EditText
     private lateinit var etPassword: EditText
 
@@ -76,7 +81,7 @@ class LoginActivity : AppCompatActivity() {
 
         etPassword.text.clear()
         startActivity(
-            Intent(this, OtpActivity::class.java).putExtra(OtpActivity.EXTRA_USER_ID, user.id)
+            Intent(this, OtpActivity::class.java).putExtra(OtpActivity.EXTRA_USER_ID, user.userID)
         )
     }
 }

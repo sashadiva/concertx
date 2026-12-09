@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.concertx.database.DatabaseHelper
 
 class OtpActivity : AppCompatActivity() {
     companion object {
@@ -48,7 +49,7 @@ class OtpActivity : AppCompatActivity() {
                 toast(error)
             } else {
                 otpManager.clear()
-                SessionManager(this).startSession(user.id)
+                SessionManager(this).startSession(user.userID)
                 openAsNewRoot(HomeActivity::class.java)
             }
         }
@@ -61,7 +62,7 @@ class OtpActivity : AppCompatActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            toast("SMS permission is required")
+            toast("SMS per mission is required")
             return
         }
         val error = otpManager.resend(phone)
