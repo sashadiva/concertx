@@ -1,5 +1,6 @@
 package com.example.concertx.adapter
 
+import android.content.Context
 import android.content.res.ColorStateList
 import android.text.Editable
 import android.text.TextWatcher
@@ -72,8 +73,9 @@ class TransactionAdapter(
             tvUnitPrice.text = formatIdr(item.price)
             tvQuantityDisplay.text = item.quantity.toString()
 
+            val resId = getLocalDrawableResId(ctx, item.image, item.artist)
             Glide.with(ctx)
-                .load(item.image)
+                .load(resId)
                 .centerCrop()
                 .into(ivPoster)
 
@@ -175,8 +177,20 @@ class TransactionAdapter(
             }
         }
 
+        private fun getLocalDrawableResId(context: Context, imageStr: String, artistStr: String): Int {
+            var name = imageStr.lowercase().substringAfterLast('/').substringBefore('.')
+            var resId = context.resources.getIdentifier(name, "drawable", context.packageName)
+            if (resId != 0) return resId
+
+            name = artistStr.lowercase().trim().replace(" ", "_").replace("-", "_")
+            resId = context.resources.getIdentifier(name, "drawable", context.packageName)
+            if (resId != 0) return resId
+
+            return R.mipmap.ic_launcher
+        }
+
         private fun formatIdr(amount: Int): String {
-            val formatter = NumberFormat.getNumberInstance(Locale("in", "ID"))
+            val formatter = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"))
             return "IDR ${formatter.format(amount)}"
         }
     }

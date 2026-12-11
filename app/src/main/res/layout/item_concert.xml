@@ -79,7 +79,7 @@
                 android:textColor="@color/cx_ink"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                tools:text="04 Jul 2026 | 19:30 WIB" />
+                tools:text="2026-07-04" />
         </LinearLayout>
 
         <LinearLayout
@@ -114,8 +114,7 @@
         android:layout_width="match_parent"
         android:layout_height="2dp"
         android:layout_marginTop="12dp"
-        android:background="@drawable/bg_dashed_line"
-        android:layerType="software" />
+        android:background="@drawable/bg_dashed_line" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -134,16 +133,18 @@
             android:textSize="22sp"
             tools:text="IDR 950.000" />
 
-        <!-- Tampilan saja: klik di mana pun pada kartu membuka Detail -->
         <TextView
+            android:id="@+id/btnGetTicket"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_buy_button"
+            android:clickable="true"
+            android:focusable="true"
             android:fontFamily="@font/anton_regular"
             android:paddingHorizontal="16dp"
             android:paddingVertical="10dp"
             android:text="GET TICKET"
-            android:textColor="@color/cx_white"
+            android:textColor="@color/btn_buy_text_color"
             android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>
