@@ -48,7 +48,10 @@ class ConcertDetailsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        Configuration.getInstance().userAgentValue = packageName
+        val osmConfig = Configuration.getInstance()
+        osmConfig.userAgentValue = "ConcertX-Android/1.0 (BINUS-MTS-Project)"
+        osmConfig.osmdroidBasePath = cacheDir
+        osmConfig.osmdroidTileCache = java.io.File(cacheDir, "tiles")
 
         setContentView(R.layout.activity_concert_details)
         applyInsets(findViewById<View>(R.id.root))
