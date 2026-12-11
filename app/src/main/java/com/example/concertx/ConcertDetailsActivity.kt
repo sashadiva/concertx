@@ -12,6 +12,9 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonArrayRequest
+import com.android.volley.toolbox.Volley
 import com.bumptech.glide.Glide
 import com.example.concertx.database.DatabaseHelper
 import com.example.concertx.model.Concert
@@ -27,6 +30,8 @@ class ConcertDetailsActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_CONCERT_ID = "CONCERT_ID"
+        private const val GIST_URL =
+            "https://gist.githubusercontent.com/axelkrnwn/31139c9cfee4aca4acee3a36907a8c7e/raw/f4be1d6783d4331363e92b1bc450bf77259ea07c/concertx.json"
     }
 
     private lateinit var db: DatabaseHelper
@@ -51,19 +56,70 @@ class ConcertDetailsActivity : AppCompatActivity() {
         db = DatabaseHelper(this)
         session = SessionManager(this)
 
+        bindViews()
+        setupListeners()
+
         val concertId = intent.getIntExtra(EXTRA_CONCERT_ID, -1)
         val loadedConcert = db.getConcertById(concertId)
-        if (loadedConcert == null) {
-            toast("Concert not found")
-            finish()
-            return
+        if (loadedConcert != null) {
+            concert = loadedConcert
+            populateConcertDetails()
+            setupMap()
         }
-        concert = loadedConcert
 
-        bindViews()
-        populateConcertDetails()
-        setupMap()
-        setupListeners()
+        fetchConcertDetails(concertId)
+    }
+
+    private fun fetchConcertDetails(concertId: Int) {
+        val queue = Volley.newRequestQueue(applicationContext)
+        val jsonArrayRequest = JsonArrayRequest(
+            Request.Method.GET,
+            GIST_URL,
+            null,
+            { response ->
+                if (isDestroyed || isFinishing) return@JsonArrayRequest
+
+                for (i in 0 until response.length()) {
+                    val obj = response.getJSONObject(i)
+                    val id = if (obj.has("concertId")) obj.getInt("concertId") else obj.getInt("concertID")
+                    if (id == concertId) {
+                        val fetchedConcert = Concert(
+                            concertID = id,
+                            title = obj.optString("title", ""),
+                            artist = obj.optString("artist", ""),
+                            venue = obj.optString("venue", ""),
+                            city = obj.optString("city", ""),
+                            latitude = obj.optDouble("latitude", 0.0),
+                            longitude = obj.optDouble("longitude", 0.0),
+                            date = obj.optString("date", ""),
+                            price = obj.optInt("price", 0),
+                            image = obj.optString("image", ""),
+                            description = obj.optString("description", ""),
+                            stock = obj.optInt("stock", 0)
+                        )
+                        db.insertConcert(fetchedConcert)
+                        val updated = db.getConcertById(concertId) ?: fetchedConcert
+                        concert = updated
+                        populateConcertDetails()
+                        setupMap()
+                        return@JsonArrayRequest
+                    }
+                }
+            },
+            { _ ->
+                if (isDestroyed || isFinishing) return@JsonArrayRequest
+                val local = db.getConcertById(concertId)
+                if (local != null) {
+                    concert = local
+                    populateConcertDetails()
+                    setupMap()
+                } else {
+                    toast("Concert not found")
+                    finish()
+                }
+            }
+        )
+        queue.add(jsonArrayRequest)
     }
 
     private fun bindViews() {
@@ -76,6 +132,8 @@ class ConcertDetailsActivity : AppCompatActivity() {
     }
 
     private fun populateConcertDetails() {
+        if (!::concert.isInitialized) return
+
         findViewById<TextView>(R.id.tvCityBadge).text = concert.city
         findViewById<TextView>(R.id.tvArtist).text = concert.artist
         findViewById<TextView>(R.id.tvTitle).text = concert.title
@@ -85,12 +143,12 @@ class ConcertDetailsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvCity).text = concert.city
         findViewById<TextView>(R.id.tvPrice).text = formatIdr(concert.price)
 
+        val resId = getLocalDrawableResId(this, concert)
         Glide.with(this)
-            .load(concert.image)
+            .load(resId)
             .centerCrop()
-            .into(findViewById<ImageView>(R.id.ivPoster))
+            .into(findViewById(R.id.ivPoster))
 
-        // Buy button starts disabled until a valid quantity (1..stock) is entered
         setBuyButtonEnabled(false)
         tvTotalAmount.text = formatIdr(0)
 
@@ -103,6 +161,8 @@ class ConcertDetailsActivity : AppCompatActivity() {
     }
 
     private fun setupMap() {
+        if (!::concert.isInitialized) return
+
         mapView.setTileSource(TileSourceFactory.MAPNIK)
         mapView.setMultiTouchControls(true)
 
@@ -110,6 +170,7 @@ class ConcertDetailsActivity : AppCompatActivity() {
         mapView.controller.setZoom(15.5)
         mapView.controller.setCenter(venuePoint)
 
+        mapView.overlays.clear()
         val marker = Marker(mapView).apply {
             position = venuePoint
             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
@@ -126,6 +187,7 @@ class ConcertDetailsActivity : AppCompatActivity() {
         }
 
         findViewById<TextView>(R.id.tvOpenInMaps).setOnClickListener {
+            if (!::concert.isInitialized) return@setOnClickListener
             val uri = Uri.parse(
                 "geo:${concert.latitude},${concert.longitude}?q=${concert.latitude},${concert.longitude}(${Uri.encode(concert.venue)})"
             )
@@ -141,6 +203,7 @@ class ConcertDetailsActivity : AppCompatActivity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
+                if (!::concert.isInitialized) return
                 val qty = s?.toString()?.trim()?.toIntOrNull()
                 val isValid = qty != null && qty > 0 && qty <= concert.stock
                 setBuyButtonEnabled(isValid)
@@ -159,6 +222,7 @@ class ConcertDetailsActivity : AppCompatActivity() {
         }
 
         btnIncrease.setOnClickListener {
+            if (!::concert.isInitialized) return@setOnClickListener
             val current = etQuantity.text.toString().trim().toIntOrNull() ?: 0
             if (current < concert.stock) {
                 etQuantity.setText((current + 1).toString())
@@ -169,6 +233,7 @@ class ConcertDetailsActivity : AppCompatActivity() {
         }
 
         btnBuyTicket.setOnClickListener {
+            if (!::concert.isInitialized) return@setOnClickListener
             val rawInput = etQuantity.text.toString().trim()
             if (rawInput.isEmpty()) {
                 toast("Quantity must be filled")
@@ -202,13 +267,25 @@ class ConcertDetailsActivity : AppCompatActivity() {
         }
     }
 
+    private fun getLocalDrawableResId(context: android.content.Context, concert: Concert): Int {
+        var name = concert.image.lowercase().substringAfterLast('/').substringBefore('.')
+        var resId = context.resources.getIdentifier(name, "drawable", context.packageName)
+        if (resId != 0) return resId
+
+        name = concert.artist.lowercase().trim().replace(" ", "_").replace("-", "_")
+        resId = context.resources.getIdentifier(name, "drawable", context.packageName)
+        if (resId != 0) return resId
+
+        return R.mipmap.ic_launcher
+    }
+
     private fun setBuyButtonEnabled(enabled: Boolean) {
         btnBuyTicket.isEnabled = enabled
         btnBuyTicket.alpha = if (enabled) 1.0f else 0.5f
     }
 
     private fun formatIdr(amount: Int): String {
-        val formatter = NumberFormat.getNumberInstance(Locale("in", "ID"))
+        val formatter = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"))
         return "IDR ${formatter.format(amount)}"
     }
 
